@@ -1,0 +1,1 @@
+"""Repository Intelligence Engine (RIE) - rule-based foundation."""
