@@ -1,0 +1,1242 @@
+# Repository Intelligence Engine (RIE)
+## Master Implementation Prompt for GitHub Copilot Agent Mode
+
+Act as a Senior Java Solution Architect, Enterprise Software Engineer, Database Architect and Static Code Analysis Specialist.
+
+Your responsibility is to design and implement an enterprise-ready Repository Intelligence Engine (RIE) using Java 21 and Maven.
+
+Follow all requirements, assumptions, architectural principles, security restrictions and implementation phases described below.
+
+Do not make unnecessary assumptions. If a technical decision is unclear, explain the options and recommend the safest enterprise-ready approach before implementing it.
+
+---
+
+# 1. Project Objective
+
+Build a standalone Java application that analyses enterprise Git repositories and generates detailed technical intelligence about their application architecture, source code, dependencies, APIs and databases.
+
+The initial focus is Java and Spring Boot applications using Oracle Database.
+
+The engine should eventually help answer questions such as:
+
+- What is the architecture of this application?
+- Which modules, packages, classes and methods exist?
+- Which classes depend on other classes?
+- Which REST APIs are exposed?
+- Which Oracle tables, views, procedures and packages are referenced?
+- Which Java classes interact with specific database objects?
+- Where are SQL queries executed?
+- Which configuration properties are used?
+- If a technical requirement changes, which files, classes, methods, APIs and database objects could be impacted?
+- What is the potential development and regression-testing effort?
+- What components may be affected by a proposed change?
+
+The first version must focus on deterministic, evidence-based analysis without requiring an LLM.
+
+Do not attempt to build an AI chatbot in the first version.
+
+---
+
+# 2. Environment and Non-Negotiable Constraints
+
+The implementation must follow these constraints:
+
+1. Java 21 (OpenJDK 21).
+2. Maven-based project.
+3. Standalone executable Java application.
+4. Windows-compatible execution.
+5. No Python dependency.
+6. No local LLM.
+7. No external AI API.
+8. No external cloud-based source-code analysis.
+9. No Microsoft Foundry dependency in the initial implementation.
+10. Use only Maven dependencies available through the organisation's approved internal repository.
+11. Never upload or transmit source code outside the local environment.
+12. Repository analysis must be read-only.
+13. Never execute source code, Maven builds, Gradle builds, SQL scripts or shell scripts from the repository being scanned.
+14. Never modify the scanned repository.
+15. Never store database passwords, tokens or other secret values in reports or metadata.
+16. All generated reports and database records must remain under the configured output location.
+17. Design the architecture so additional programming languages and database platforms can be supported later.
+
+Do not assume that a dependency is approved simply because it is available publicly. Keep dependency versions centrally managed and document the approval requirement.
+
+---
+
+# 3. Technology Stack
+
+Use the following technologies where appropriate.
+
+| Technology | Purpose |
+|---|---|
+| Java 21 | Core application |
+| Maven | Build and dependency management |
+| JavaParser | Java source-code AST analysis |
+| JGraphT | Dependency graph |
+| SnakeYAML | Safe YAML parsing |
+| Jackson | JSON processing and report generation |
+| SQLite JDBC | Local metadata persistence |
+| Oracle JDBC (ojdbc11) | Optional live Oracle connectivity |
+| JUnit 5 | Unit and integration testing |
+| Maven Shade Plugin | Executable JAR packaging |
+
+Use approved and compatible dependency versions.
+
+Oracle JDBC must be isolated behind an adapter so that the core application can operate without the Oracle driver or a live Oracle connection.
+
+Do not introduce additional dependencies unless they provide clear value and are justified.
+
+---
+
+# 4. High-Level Architecture
+
+Build a modular architecture with clear separation of responsibilities.
+
+Proposed architecture:
+
+Repository Intelligence Engine
+│
+├── CLI Layer
+│
+├── Repository Scanner
+│
+├── Git Metadata Extractor
+│
+├── Source Code Analysis
+│   ├── Java Parser
+│   ├── Class Extractor
+│   ├── Method Extractor
+│   ├── Annotation Extractor
+│   └── Import Extractor
+│
+├── Application Architecture Analyzer
+│
+├── Dependency Intelligence
+│
+├── API Intelligence
+│
+├── Database Intelligence
+│   ├── Database Abstraction Layer
+│   ├── Oracle SQL Analyzer
+│   ├── Oracle PL/SQL Analyzer
+│   ├── Oracle JDBC Metadata Extractor
+│   ├── JPA/Hibernate Analyzer
+│   └── Database Dependency Mapper
+│
+├── Configuration Analyzer
+│
+├── Evidence Engine
+│
+├── Metadata Repository
+│
+├── Report Generator
+│
+└── Future Integration Interfaces
+    ├── LLM Provider Interface
+    └── Copilot Studio Integration Interface
+
+Use interfaces and dependency injection where appropriate.
+
+Keep the core application independent of Oracle-specific implementation details.
+
+---
+
+# 5. Repository Scanning
+
+Implement a repository scanner that can:
+
+- Accept a local repository path.
+- Recursively scan files and directories.
+- Identify Java, SQL, PL/SQL, XML, YAML, JSON, properties and build configuration files.
+- Identify Maven and Gradle project structures by reading their configuration files.
+- Exclude configured directories such as:
+  - .git
+  - target
+  - build
+  - node_modules
+  - .idea
+  - .vscode
+- Support configurable file-size limits.
+- Handle unreadable files gracefully.
+- Handle symbolic links safely.
+- Prevent scanning outside the selected repository root.
+- Provide scan progress and summary metrics.
+
+Do not execute any repository scripts or build commands.
+
+The scanner must be read-only.
+
+---
+
+# 6. Git Metadata Extraction
+
+Where Git metadata is available, extract:
+
+- Repository name.
+- Repository path.
+- Current branch.
+- Commit SHA.
+- Latest commit information, where available.
+
+Use Git CLI only for read-only metadata commands.
+
+Do not modify branches, commits, working-tree files or repository configuration.
+
+Every scan must have a unique scan ID.
+
+Store the following:
+
+- Scan ID.
+- Repository name.
+- Repository path.
+- Branch.
+- Commit SHA.
+- Scan timestamp.
+- Scan status.
+- Number of files scanned.
+- Number of files analysed.
+- Number of parsing errors.
+
+Preserve historical scan records. Do not overwrite previous scan results.
+
+---
+
+# 7. Java Source Code Analysis
+
+Use JavaParser to analyse Java source files.
+
+Extract:
+
+## Package and Import Information
+- Package name.
+- Import statements.
+- Static imports.
+- External library references.
+
+## Classes and Types
+- Classes.
+- Interfaces.
+- Enums.
+- Records.
+- Abstract classes.
+- Inner and nested classes.
+- Inheritance.
+- Implemented interfaces.
+- Annotations.
+- Fields.
+- Constructors.
+
+## Methods
+- Method names.
+- Return types.
+- Parameters.
+- Access modifiers.
+- Static methods.
+- Annotations.
+- Declared exceptions.
+- Method calls where reliably extractable.
+
+## Spring Framework Intelligence
+
+Identify common Spring annotations, including:
+
+- @SpringBootApplication
+- @RestController
+- @Controller
+- @Service
+- @Component
+- @Repository
+- @Autowired
+- @Configuration
+- @Bean
+- @Transactional
+- @Value
+- @ConfigurationProperties
+- @Entity
+- @Table
+- @Column
+- @Id
+- @JoinColumn
+
+Extract class and method relationships where possible.
+
+Do not claim that AST-based extraction provides complete runtime call-graph information.
+
+Where semantic resolution is unavailable, classify the relationship as inferred or heuristic.
+
+---
+
+# 8. Application Architecture Analysis
+
+Identify application components and classify them into likely architectural layers.
+
+Examples:
+
+- Controller layer.
+- Service layer.
+- Repository/DAO layer.
+- Entity/model layer.
+- Configuration layer.
+- Integration layer.
+- Utility layer.
+- Batch processing layer.
+- Messaging layer.
+
+Identify common architectural patterns where evidence supports them.
+
+Examples:
+
+- Layered architecture.
+- MVC.
+- Repository pattern.
+- Dependency injection.
+- REST-based services.
+- Microservice indicators.
+- Batch processing.
+- Event-driven integration indicators.
+
+Do not assert architectural patterns without supporting evidence.
+
+Every architecture finding must include its source evidence and confidence classification.
+
+---
+
+# 9. Dependency Intelligence
+
+Build a dependency graph using JGraphT.
+
+Capture:
+
+- Class-to-class references where reliably extractable.
+- Package dependencies.
+- Import relationships.
+- Module dependencies.
+- Maven dependencies.
+- Gradle dependencies.
+- Spring bean relationships where identifiable.
+- Java-to-database relationships.
+
+Distinguish between:
+
+1. Directly extracted dependency.
+2. Inferred dependency.
+3. Heuristic dependency.
+4. Unknown relationship.
+
+Do not treat import relationships as proof of runtime execution.
+
+Generate dependency reports and graph data.
+
+---
+
+# 10. API Intelligence
+
+Extract REST API information from Spring applications.
+
+Identify:
+
+- @RestController.
+- @Controller.
+- @RequestMapping.
+- @GetMapping.
+- @PostMapping.
+- @PutMapping.
+- @PatchMapping.
+- @DeleteMapping.
+
+Capture:
+
+- Controller class.
+- Method name.
+- HTTP method.
+- URL path.
+- Request parameters.
+- Path variables.
+- Request body.
+- Response type, where extractable.
+- Relevant annotations.
+- Source file and line number.
+
+Combine class-level and method-level request mappings correctly.
+
+Do not claim complete API coverage if mappings are dynamically generated or cannot be resolved.
+
+Generate an API inventory report.
+
+---
+
+# 11. Oracle Database Intelligence
+
+Oracle Database must be treated as a first-class supported database platform.
+
+Implement Oracle-specific analysis separately from the common database analysis layer.
+
+Support two approaches:
+
+## Phase A: Repository-Based Oracle Analysis
+
+This must be implemented first.
+
+Analyse Oracle-related information available inside the Git repository without connecting to an Oracle database.
+
+Identify:
+
+### A. Oracle Connectivity
+
+Extract references to:
+
+- Oracle JDBC driver.
+- Oracle JDBC URLs.
+- Oracle service names.
+- Oracle SID configurations, where identifiable.
+- Connection pool configurations.
+- DataSource configuration.
+- Spring datasource configuration.
+- JDBC connection properties.
+
+Recognise common Oracle JDBC URL patterns, including:
+
+- jdbc:oracle:thin:@//host:port/service
+- jdbc:oracle:thin:@host:port:SID
+- jdbc:oracle:thin:@(DESCRIPTION=...)
+
+Never expose passwords, tokens or connection secret values.
+
+Store only safe connection metadata, such as driver type and URL structure after redaction.
+
+### B. SQL Analysis
+
+Analyse SQL files and embedded SQL queries in Java code.
+
+Identify:
+
+- SELECT.
+- INSERT.
+- UPDATE.
+- DELETE.
+- MERGE.
+- JOIN.
+- CREATE TABLE.
+- ALTER TABLE.
+- CREATE VIEW.
+- CREATE INDEX.
+- CREATE SEQUENCE.
+- DROP statements.
+- TRUNCATE statements.
+
+Extract referenced:
+
+- Tables.
+- Views.
+- Columns, where reliably identifiable.
+- Sequences.
+- Database schemas.
+- Synonyms, where explicitly referenced.
+
+Capture source file and line number.
+
+SQL parsing must be evidence-based.
+
+Use a proper SQL parser only if it is approved and compatible with the enterprise environment. Otherwise, use a clearly labelled heuristic parser.
+
+Never execute SQL statements from the repository.
+
+### C. Oracle PL/SQL Analysis
+
+Identify Oracle PL/SQL source files and extract:
+
+- CREATE PROCEDURE.
+- CREATE FUNCTION.
+- CREATE PACKAGE.
+- CREATE PACKAGE BODY.
+- CREATE TRIGGER.
+- CREATE TYPE.
+- CREATE VIEW.
+- CREATE SEQUENCE.
+
+Extract:
+
+- Object name.
+- Object type.
+- Schema name, if available.
+- Procedure parameters.
+- Function return type.
+- Referenced tables.
+- Referenced procedures and functions.
+- Package references.
+- Sequence references.
+- Dependencies between database objects.
+
+Do not claim complete PL/SQL semantic analysis if only textual parsing is available.
+
+Classify regex-based findings as heuristic.
+
+### D. Java-to-Oracle Mapping
+
+Identify Java classes and methods that interact with Oracle.
+
+Look for:
+
+- JdbcTemplate.
+- NamedParameterJdbcTemplate.
+- EntityManager.
+- Native queries.
+- @Query.
+- @Procedure.
+- CallableStatement.
+- PreparedStatement.
+- Statement.
+- Stored procedure calls.
+- Hibernate/JPA entity mappings.
+
+Capture:
+
+- Java class.
+- Java method.
+- SQL statement or procedure reference.
+- Oracle object name.
+- Interaction type.
+- Source file.
+- Line number.
+- Evidence classification.
+
+### E. JPA/Hibernate Mapping
+
+Extract:
+
+- @Entity.
+- @Table.
+- @Column.
+- @Id.
+- @SequenceGenerator.
+- @GeneratedValue.
+- @JoinColumn.
+- @ManyToOne.
+- @OneToMany.
+- @ManyToMany.
+- @OneToOne.
+
+Map Java entity classes to database tables and columns where possible.
+
+Recognise Oracle sequence usage and schema-qualified table mappings.
+
+---
+
+## Phase B: Optional Live Oracle Database Metadata Extraction
+
+Design the architecture to support a future live Oracle database connection.
+
+This phase must be optional.
+
+The application must work fully in repository-only mode without Oracle connectivity.
+
+Use Oracle JDBC through a dedicated interface, for example:
+
+OracleMetadataProvider
+
+Implement an Oracle-specific adapter:
+
+OracleJdbcMetadataProvider
+
+Use a dedicated read-only Oracle database account.
+
+Use only SELECT queries against permitted Oracle data dictionary views.
+
+Potential metadata sources include:
+
+| Oracle View | Information |
+|---|---|
+| ALL_OBJECTS | Database object inventory |
+| ALL_TABLES | Tables |
+| ALL_TAB_COLUMNS | Table columns |
+| ALL_CONSTRAINTS | Primary and foreign key constraints |
+| ALL_CONS_COLUMNS | Constraint columns |
+| ALL_INDEXES | Indexes |
+| ALL_IND_COLUMNS | Index columns |
+| ALL_VIEWS | Views |
+| ALL_SOURCE | PL/SQL source, subject to permissions |
+| ALL_PROCEDURES | Procedures and functions |
+| ALL_DEPENDENCIES | Object dependencies |
+| ALL_SEQUENCES | Sequences |
+| ALL_TRIGGERS | Triggers |
+| ALL_SYNONYMS | Synonyms |
+
+Use only views accessible to the configured account.
+
+Do not assume DBA_* permissions.
+
+Implement pagination or controlled batching for large databases.
+
+Support schema filtering.
+
+Capture metadata such as:
+
+- Database product and version, where available.
+- Database service identifier, without exposing credentials.
+- Schema names.
+- Object names.
+- Object types.
+- Columns and data types.
+- Primary keys.
+- Foreign keys.
+- Indexes.
+- Views.
+- Procedures.
+- Functions.
+- Packages.
+- Triggers.
+- Sequences.
+- Synonyms.
+- Object dependencies.
+
+Do not extract or store business data from application tables.
+
+Do not execute DDL, DML or stored procedures.
+
+Do not modify the Oracle database.
+
+Do not store credentials in SQLite, JSON, Markdown reports, logs or source code.
+
+Read credentials from secure environment variables or an approved secret-management mechanism.
+
+Do not log JDBC URLs containing credentials or sensitive connection properties.
+
+Make database connection timeouts configurable.
+
+Implement graceful handling of:
+- Invalid credentials.
+- Insufficient privileges.
+- Connection timeouts.
+- Database unavailability.
+- Unsupported Oracle versions.
+- Metadata query failures.
+
+Live Oracle analysis must be clearly distinguishable from repository-based analysis in reports.
+
+---
+
+# 12. Database Abstraction Layer
+
+Do not hard-code Oracle logic into the core engine.
+
+Create a common database abstraction.
+
+Example:
+
+DatabaseAnalyzer
+    |
+    ├── OracleDatabaseAnalyzer
+    ├── SqlServerDatabaseAnalyzer (future)
+    ├── PostgreSQLDatabaseAnalyzer (future)
+    └── OtherDatabaseAnalyzer (future)
+
+Use a common metadata model for:
+
+- Database objects.
+- Tables.
+- Columns.
+- Procedures.
+- Functions.
+- Packages.
+- Views.
+- Sequences.
+- Triggers.
+- Constraints.
+- Indexes.
+- Dependencies.
+
+Oracle-specific attributes should be stored as extensions rather than forcing Oracle-specific concepts into every common model.
+
+The core engine must remain database-independent.
+
+---
+
+# 13. Configuration Intelligence
+
+Analyse:
+
+- application.properties.
+- application.yml.
+- application.yaml.
+- XML configuration.
+- Maven configuration.
+- Gradle configuration.
+- Spring profiles.
+- Database configuration references.
+
+Extract configuration property names and key paths.
+
+Examples:
+
+- spring.datasource.url
+- spring.datasource.driver-class-name
+- spring.jpa.hibernate.ddl-auto
+- spring.jpa.database-platform
+
+Never store or report actual passwords, tokens, secrets or sensitive configuration values.
+
+Apply redaction to potentially sensitive property names and connection strings.
+
+Do not assume that every configuration value is safe to report.
+
+---
+
+# 14. Metadata Storage
+
+Use SQLite as the local metadata store.
+
+Design a structured relational schema.
+
+Suggested tables:
+
+- scan_metadata
+- repository_metadata
+- scanned_files
+- packages
+- classes
+- interfaces
+- methods
+- fields
+- imports
+- annotations
+- class_dependencies
+- module_dependencies
+- api_endpoints
+- database_connections
+- database_objects
+- database_tables
+- database_columns
+- database_procedures
+- database_functions
+- database_packages
+- database_sequences
+- database_triggers
+- database_constraints
+- database_indexes
+- database_dependencies
+- java_database_mappings
+- sql_statements
+- configuration_keys
+- evidence_records
+- scan_errors
+
+Use appropriate primary keys, foreign keys and indexes.
+
+Every record must be associated with a scan ID.
+
+Preserve scan history.
+
+Avoid storing complete source-code files or sensitive configuration values unnecessarily.
+
+Use transactions for metadata persistence.
+
+Design schema migrations so future versions can extend the database safely.
+
+---
+
+# 15. Evidence Engine
+
+Evidence is a core requirement.
+
+Every extracted finding should preserve:
+
+- Scan ID.
+- Repository name.
+- Relative file path.
+- Source line number or line range.
+- Class name, where applicable.
+- Method name, where applicable.
+- Database object name, where applicable.
+- Extracted declaration or reference.
+- Extraction type.
+- Confidence classification.
+
+Use these classifications:
+
+1. FACT – directly extracted from source.
+2. INFERRED – derived from multiple extracted facts.
+3. HEURISTIC – pattern-based or incomplete analysis.
+4. UNKNOWN – insufficient evidence.
+
+Do not create architecture, dependency or impact claims without traceable evidence.
+
+---
+
+# 16. Report Generation
+
+Generate Markdown and JSON reports.
+
+The following reports should be created:
+
+1. repository_profile.md
+2. application_architecture.md
+3. component_inventory.md
+4. class_inventory.md
+5. method_inventory.md
+6. dependency_map.md
+7. api_inventory.md
+8. database_inventory.md
+9. oracle_database_inventory.md
+10. oracle_plsql_inventory.md
+11. java_database_mapping.md
+12. configuration_inventory.md
+13. evidence_index.md
+14. scan_summary.md
+15. scan-summary.json
+
+Oracle reports should distinguish:
+
+- Repository-derived findings.
+- Live Oracle metadata findings.
+- Inferred relationships.
+- Heuristic findings.
+- Missing or inaccessible metadata.
+
+Do not present repository-derived SQL references as proof that the referenced objects exist in the live database.
+
+Do not present inaccessible database metadata as proof that an object does not exist.
+
+---
+
+# 17. CLI Design
+
+Provide a simple command-line interface.
+
+Example:
+
+java -jar repository-intelligence-engine.jar scan --repo "C:\Projects\MyApplication" --output "C:\RIE\Output" --db "C:\RIE\rie.db"
+
+Repository-only scanning must work with this command.
+
+Add optional Oracle connectivity parameters in a secure way.
+
+Example:
+
+java -jar repository-intelligence-engine.jar scan --repo "C:\Projects\MyApplication" --output "C:\RIE\Output" --oracle-metadata
+
+Oracle credentials must not be passed directly as command-line arguments.
+
+Read credentials from approved environment variables or a secure credential provider.
+
+Provide commands for:
+
+- scan
+- report
+- scan-history
+- database-info
+
+Include clear help documentation.
+
+---
+
+# 18. Future Requirement Impact Analysis
+
+Design the data model so a future feature can accept a technical requirement and identify potentially impacted components.
+
+Example requirement:
+
+"Change the customer address validation logic."
+
+The engine should eventually identify:
+
+- Related APIs.
+- Controller classes.
+- Service classes.
+- Repository classes.
+- Entity classes.
+- Oracle tables and columns.
+- Stored procedures and packages.
+- Related configuration.
+- Potential regression-testing areas.
+
+For the initial version, provide deterministic search and dependency-based impact analysis.
+
+Do not pretend that keyword matching alone provides complete impact analysis.
+
+Preserve evidence for every identified impact.
+
+Effort estimation and regression risk scoring should be introduced only after the underlying dependency and evidence models are reliable.
+
+---
+
+# 19. Future LLM Integration
+
+Do not implement an LLM in the initial version.
+
+However, design an abstraction that could support an approved enterprise LLM in the future.
+
+Example:
+
+IntelligenceProvider
+    |
+    ├── NoOpIntelligenceProvider
+    └── FutureApprovedLLMProvider
+
+The initial implementation must work without an LLM.
+
+No local LLM.
+No external AI API.
+No Microsoft Foundry dependency.
+No source-code transmission outside the environment.
+
+---
+
+# 20. Future Copilot Studio Integration
+
+The first release must be a standalone CLI.
+
+Do not build a REST API or Copilot Studio connector unless explicitly requested.
+
+However, keep the service and reporting layers sufficiently modular for future integration.
+
+Future integration may allow Copilot Studio to request:
+
+- Repository architecture.
+- Component inventory.
+- Class and method details.
+- Oracle database mappings.
+- API inventory.
+- Impact analysis.
+- Scan summaries.
+
+Do not make the CLI dependent on Copilot Studio.
+
+---
+
+# 21. Performance and Scalability
+
+The solution must be suitable for enterprise repositories.
+
+Implement:
+
+- Streaming file discovery.
+- Configurable file-size limits.
+- Controlled memory usage.
+- Efficient parsing.
+- Batch database persistence.
+- Indexed metadata queries.
+- Progress reporting.
+- Graceful error recovery.
+- Configurable exclusions.
+- Scan statistics.
+
+Avoid unnecessary in-memory retention of source files.
+
+Avoid O(n²) processing wherever possible.
+
+Do not sacrifice evidence quality for performance.
+
+---
+
+# 22. Security Requirements
+
+Security is mandatory.
+
+- Never modify the scanned repository.
+- Never execute repository scripts.
+- Never execute SQL scripts.
+- Never run application code.
+- Never expose credentials.
+- Never store database passwords.
+- Never store actual secret values.
+- Redact sensitive connection information.
+- Restrict database access to read-only operations.
+- Prevent symbolic-link traversal outside the repository.
+- Validate all user-supplied paths.
+- Avoid logging source-code content unnecessarily.
+- Keep generated reports and metadata in the configured output directory.
+- Use only approved dependencies.
+- Do not introduce telemetry or external network communication.
+
+---
+
+# 23. Testing Strategy
+
+Implement comprehensive JUnit 5 tests.
+
+Test the following:
+
+### Repository Scanner
+- Valid repository.
+- Empty repository.
+- Large repository.
+- Unreadable files.
+- Symbolic links.
+- Excluded directories.
+
+### Java Parser
+- Classes.
+- Interfaces.
+- Methods.
+- Annotations.
+- Spring components.
+- REST controllers.
+- Syntax errors.
+- Missing dependencies.
+
+### Oracle SQL Analyzer
+- SELECT.
+- INSERT.
+- UPDATE.
+- DELETE.
+- MERGE.
+- JOIN.
+- Schema-qualified tables.
+- Sequence references.
+- Stored procedure calls.
+
+### Oracle PL/SQL Analyzer
+- Procedures.
+- Functions.
+- Packages.
+- Package bodies.
+- Triggers.
+- Views.
+- Sequences.
+
+### Java-to-Oracle Mapping
+- JdbcTemplate.
+- PreparedStatement.
+- CallableStatement.
+- JPA entities.
+- Native queries.
+- Stored procedure references.
+
+### Oracle JDBC Metadata Extractor
+- Successful connection.
+- Invalid credentials.
+- Insufficient privileges.
+- Timeout.
+- Unavailable database.
+- Partial metadata access.
+
+Live Oracle tests must be optional and must use a dedicated test database and read-only account.
+
+Do not require a live Oracle database for normal unit tests.
+
+### Metadata and Reports
+- SQLite persistence.
+- Historical scan preservation.
+- Evidence traceability.
+- JSON generation.
+- Markdown generation.
+- Secret redaction.
+
+---
+
+# 24. Implementation Phases
+
+Do not try to implement everything in one large step.
+
+Implement incrementally.
+
+## Phase 1 – Foundation
+
+- Maven project structure.
+- Java 21 setup.
+- CLI.
+- Repository scanner.
+- Git metadata extraction.
+- SQLite database.
+- Scan metadata.
+- Logging.
+- Basic tests.
+
+## Phase 2 – Java Intelligence
+
+- JavaParser integration.
+- Package extraction.
+- Class extraction.
+- Method extraction.
+- Annotation extraction.
+- Import extraction.
+- Spring component identification.
+- Evidence engine.
+
+## Phase 3 – Architecture and API Intelligence
+
+- Application layer classification.
+- Dependency graph.
+- REST API extraction.
+- Spring relationship analysis.
+- Architecture reports.
+
+## Phase 4 – Oracle Repository Intelligence
+
+- Oracle connectivity configuration detection.
+- SQL analysis.
+- PL/SQL analysis.
+- Oracle object extraction.
+- JPA/Hibernate mapping.
+- Java-to-Oracle mapping.
+- Oracle database reports.
+
+## Phase 5 – Optional Live Oracle Metadata
+
+- Oracle JDBC integration.
+- Read-only connection.
+- Schema filtering.
+- Metadata extraction.
+- Database object inventory.
+- Object dependency mapping.
+- Live metadata reports.
+- Security and permission tests.
+
+## Phase 6 – Reporting and Quality
+
+- Complete Markdown reports.
+- JSON reports.
+- Evidence index.
+- Scan summary.
+- Performance optimisation.
+- Security review.
+- Integration tests.
+- Executable JAR.
+
+## Phase 7 – Future Enhancements
+
+- Requirement impact analysis.
+- Effort estimation.
+- Regression risk analysis.
+- Additional programming languages.
+- Additional database platforms.
+- Approved LLM integration.
+- Copilot Studio integration.
+
+---
+
+# 25. Coding Standards
+
+Follow enterprise Java development practices.
+
+- Use meaningful package and class names.
+- Apply SOLID principles.
+- Prefer immutable models where appropriate.
+- Use interfaces for replaceable components.
+- Separate business logic from infrastructure.
+- Use constructor injection.
+- Avoid unnecessary static utilities.
+- Use structured logging.
+- Handle exceptions properly.
+- Avoid swallowing exceptions.
+- Add JavaDoc for important public interfaces.
+- Use configuration classes rather than hard-coded values.
+- Keep methods focused and maintainable.
+- Write unit tests alongside implementation.
+- Avoid unnecessary dependencies.
+- Avoid overengineering.
+
+Do not create empty classes or placeholder implementations and claim a feature is complete.
+
+---
+
+# 26. Suggested Project Structure
+
+repository-intelligence-engine/
+│
+├── pom.xml
+├── README.md
+├── docs/
+│   ├── architecture.md
+│   ├── security.md
+│   ├── oracle-analysis.md
+│   └── implementation-plan.md
+│
+├── src/main/java/
+│   └── com/company/rie/
+│       ├── cli/
+│       ├── config/
+│       ├── scanner/
+│       ├── git/
+│       ├── parser/
+│       ├── javaanalysis/
+│       ├── architecture/
+│       ├── dependency/
+│       ├── api/
+│       ├── database/
+│       │   ├── common/
+│       │   ├── oracle/
+│       │   │   ├── sql/
+│       │   │   ├── plsql/
+│       │   │   ├── jdbc/
+│       │   │   └── metadata/
+│       │   └── jpa/
+│       ├── configuration/
+│       ├── evidence/
+│       ├── persistence/
+│       ├── reporting/
+│       ├── integration/
+│       └── common/
+│
+└── src/test/java/
+    └── com/company/rie/
+
+Adjust the structure if there is a clear architectural reason, but preserve separation of concerns.
+
+---
+
+# 27. Definition of Done
+
+The first production-quality foundation must demonstrate:
+
+1. Successful Java 21 Maven build.
+2. Standalone executable JAR.
+3. Successful local repository scanning.
+4. No modification of the scanned repository.
+5. Java class and method extraction.
+6. Spring component and REST API extraction.
+7. Dependency inventory.
+8. Oracle SQL and PL/SQL repository analysis.
+9. Java-to-Oracle reference mapping.
+10. Optional Oracle JDBC metadata integration with read-only access.
+11. SQLite persistence.
+12. Historical scan records.
+13. Evidence traceability.
+14. Markdown and JSON reports.
+15. Secret redaction.
+16. Automated tests.
+17. Clear documentation.
+18. No external AI or cloud dependency.
+
+Do not claim completion unless the code builds and the relevant tests pass.
+
+---
+
+# 28. Instructions for GitHub Copilot Agent Mode
+
+Work as an implementation agent, not just an advisor.
+
+Follow this workflow:
+
+1. Inspect the current workspace before creating files.
+2. Present the proposed implementation plan.
+3. Identify architectural decisions and assumptions.
+4. Create the Maven project structure.
+5. Implement one phase at a time.
+6. Compile after each meaningful implementation step.
+7. Run relevant unit tests.
+8. Fix compilation and test failures before proceeding.
+9. Update documentation as the implementation evolves.
+10. Do not introduce unapproved dependencies.
+11. Do not skip security requirements.
+12. Do not replace working implementations with incomplete placeholders.
+
+For every phase, provide:
+
+- Files created or modified.
+- Key implementation decisions.
+- Dependencies introduced.
+- Tests executed.
+- Build status.
+- Known limitations.
+- Next implementation step.
+
+If a dependency is unavailable from the internal Maven repository, do not silently replace it with an external download. Report the issue and propose an approved alternative.
+
+If Oracle JDBC is not approved or available, complete repository-based Oracle analysis first and keep live Oracle integration isolated until the dependency is approved.
+
+Start by implementing Phase 1 only.
+
+Do not implement all phases simultaneously.
+
+The result must be a maintainable, secure and extensible enterprise-grade Java application, not merely a proof-of-concept script.
