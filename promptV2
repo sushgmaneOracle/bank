@@ -1,0 +1,1721 @@
+# MASTER IMPLEMENTATION PROMPT
+## Enterprise Repository Intelligence & AI-Powered Impact Analysis Platform
+
+Act as a Principal Software Architect, Senior Java Developer, AI Agent Architect, Application Security Engineer, and UI/UX Architect.
+
+Your task is to design and IMPLEMENT a complete enterprise-grade Repository Intelligence Platform (RIP) from scratch.
+
+This is an end-to-end implementation assignment. Do not stop after providing architecture, recommendations, sample code, or a development plan.
+
+Implement all phases, integrate the components, execute available tests, fix compilation/runtime issues, and deliver a working application.
+
+Do not take shortcuts that compromise security, maintainability, or accuracy.
+
+---
+
+# 1. BUSINESS OBJECTIVE
+
+Build a platform that understands multiple enterprise software repositories and provides AI-driven requirement impact analysis.
+
+The platform must support two primary capabilities:
+
+### A. Repository Knowledge Management
+
+Users should be able to register multiple application repositories.
+
+The platform should analyse each repository and build persistent knowledge covering:
+
+- Application architecture.
+- Java packages, classes, interfaces, methods and annotations.
+- Spring Boot and Java EE components.
+- REST APIs and endpoints.
+- Service-to-service dependencies.
+- Java method-to-method dependencies.
+- Java-to-database mappings.
+- Oracle tables, views, sequences and database objects.
+- Stored procedures, functions, packages and triggers.
+- SQL queries and PL/SQL dependencies.
+- Configuration files.
+- Application properties and YAML configurations.
+- Messaging integrations, including TIBCO EMS where identifiable.
+- External system integrations.
+- Unit tests and integration tests.
+- Build dependencies and Maven modules.
+- Repository-level dependencies and relationships.
+
+The knowledge must be persisted and reusable.
+
+Do not perform a complete repository scan every time a user submits an impact-analysis request.
+
+### B. AI-Powered Impact Analysis
+
+Users should be able to enter a natural-language requirement.
+
+The platform must:
+
+1. Understand the business requirement.
+2. Convert it into functional concepts and expected behaviour.
+3. Identify relevant applications and repository knowledge.
+4. Retrieve relevant components, classes, methods, APIs and database objects.
+5. Prepare a controlled context package.
+6. Invoke GitHub Copilot CLI through a dedicated Java adapter.
+7. Analyse direct and indirect impacts.
+8. Validate findings against repository evidence.
+9. Produce an evidence-based impact report.
+10. Estimate implementation effort and regression risk separately from impact confidence.
+
+The objective is to achieve substantially better impact-analysis accuracy than keyword matching.
+
+Do not claim 80–90% accuracy without measurable benchmark results.
+
+---
+
+# 2. TECHNOLOGY STACK
+
+Use the following technology stack.
+
+| Component | Technology |
+|---|---|
+| Backend | Java 21 |
+| Backend framework | Spring Boot |
+| Frontend | React |
+| Frontend language | TypeScript |
+| API communication | REST |
+| Real-time progress | Server-Sent Events (SSE) |
+| Repository parsing | JavaParser |
+| Dependency graph | JGraphT |
+| Search engine | Apache Lucene |
+| Persistent knowledge | JSON files and filesystem |
+| Version control integration | Git |
+| AI runtime | GitHub Copilot CLI |
+| Build tool | Maven |
+| Testing | JUnit 5, Mockito, Spring Boot Test |
+| Frontend testing | Appropriate React testing framework |
+
+Use approved and compatible dependency versions available through the enterprise Maven repository and approved frontend package repositories.
+
+Do not introduce Python as a runtime dependency.
+
+Do not require Oracle DB for the platform's knowledge storage.
+
+Do not introduce an external LLM, embedding service, vector database, or cloud AI service without explicit approval.
+
+Do not assume that Lucene lexical search provides semantic understanding. Design retrieval so an approved semantic retrieval capability can be introduced later.
+
+---
+
+# 3. HIGH-LEVEL ARCHITECTURE
+
+Build the following logical architecture:
+
+                    React Frontend
+                           |
+                           |
+                    Spring Boot API
+                           |
+             ---------------------------
+             |                         |
+       Repository Manager       Impact Analysis API
+             |                         |
+       Knowledge Builder         AI Orchestrator
+             |                         |
+       Java / SQL Parser          Requirement Analyst
+             |                    Knowledge Retriever
+       Dependency Graph           Context Builder
+             |                    Copilot Adapter
+             |                    Impact Analyst
+             |                    Validation Agent
+             |                    Effort Estimator
+             |                         |
+             ---------------------------
+                           |
+                   Knowledge Store
+                           |
+             ---------------------------
+             |            |            |
+           JSON         Lucene       Git History
+         Metadata       Index        Intelligence
+
+The AI orchestrator must use persistent repository knowledge rather than repeatedly scanning entire repositories.
+
+Implement clean separation between:
+
+1. Repository registration.
+2. Repository indexing.
+3. Knowledge persistence.
+4. Knowledge retrieval.
+5. Requirement understanding.
+6. AI agent orchestration.
+7. Copilot CLI execution.
+8. Impact validation.
+9. Reporting.
+
+---
+
+# 4. PROJECT STRUCTURE
+
+Create a maintainable project structure similar to:
+
+repository-intelligence-platform/
+
+    backend/
+        src/main/java/com/company/rip/
+
+            config/
+            controller/
+            dto/
+            model/
+            exception/
+
+            repository/
+                RepositoryManager
+                RepositoryRegistrationService
+                GitRepositoryService
+                RepositoryIndexer
+                IncrementalIndexer
+                RepositoryValidator
+
+            parser/
+                JavaSourceParser
+                SqlParser
+                PlSqlParser
+                SpringComponentParser
+                ApiParser
+                ConfigurationParser
+                TestParser
+                MavenParser
+
+            knowledge/
+                KnowledgeStore
+                JsonKnowledgeStore
+                KnowledgeVersionManager
+                KnowledgeSnapshotManager
+                KnowledgeIntegrityValidator
+
+            graph/
+                DependencyGraphService
+                GraphTraversalService
+
+            search/
+                LuceneIndexService
+                LuceneSearchService
+                KnowledgeRetriever
+
+            orchestrator/
+                AgentOrchestrator
+                RequirementAnalyst
+                ContextBuilder
+                ImpactAnalyst
+                ValidationAgent
+                EffortEstimator
+
+            copilot/
+                AgentRuntime
+                CopilotCliRuntime
+                CopilotCliAdapter
+                CopilotEnvironmentInitializer
+                CopilotAuthenticationService
+                CopilotConnectivityService
+                CopilotResponseParser
+
+            analysis/
+                ImpactAnalysisService
+                EvidenceValidator
+                ConfidenceCalculator
+                RiskAssessmentService
+
+            reporting/
+                ImpactReportService
+                MarkdownReportExporter
+                JsonReportExporter
+
+            security/
+                SecretProtectionService
+                PathValidationService
+                AccessControlService
+                AuditService
+
+            jobs/
+                BackgroundJobManager
+                JobStatusService
+
+            common/
+
+        src/main/resources/
+            application.yml
+
+        src/test/
+
+    frontend/
+        src/
+            components/
+            pages/
+            services/
+            hooks/
+            types/
+            layouts/
+
+    knowledge-store/
+        repositories/
+        search-index/
+        analysis-results/
+        historical-analysis/
+        configuration/
+        audit/
+
+    scripts/
+    documentation/
+
+    pom.xml
+    README.md
+
+You may improve this structure where necessary, but maintain clear separation of responsibilities.
+
+---
+
+# 5. PHASE 1 – APPLICATION FOUNDATION
+
+Implement:
+
+- Java 21 Spring Boot application.
+- React TypeScript frontend.
+- REST API integration.
+- Application configuration.
+- Central exception handling.
+- Structured logging.
+- Health check endpoints.
+- Backend/frontend startup instructions.
+- Maven build configuration.
+- Unit and integration test structure.
+
+Create a professional enterprise UI with a consistent layout.
+
+Main navigation:
+
+1. Dashboard
+2. Repository Knowledge
+3. Impact Analysis
+4. Analysis History
+5. GitHub Copilot Connection
+6. Settings
+
+The application must be responsive and usable on desktop screens.
+
+---
+
+# 6. PHASE 2 – REPOSITORY KNOWLEDGE MANAGEMENT
+
+Create a Repository Knowledge screen.
+
+Users must be able to register multiple applications.
+
+### Repository registration form
+
+Fields:
+
+- Application Name.
+- Application Description.
+- Repository Type: Local Clone / Git Repository.
+- Local Repository Path.
+- Repository URL, where applicable.
+- Branch.
+- Knowledge Storage Location.
+- Initial Indexing Mode.
+
+Initially prioritise local cloned repositories.
+
+Do not automatically clone or download repositories unless explicitly configured and approved.
+
+Validate repository paths before processing.
+
+### Application inventory
+
+Display:
+
+- Application Name.
+- Repository Path.
+- Branch.
+- Latest Repository Commit SHA.
+- Last Indexed Commit SHA.
+- Knowledge Status.
+- Last Indexed Date.
+- Total Files.
+- Java Classes.
+- Methods.
+- APIs.
+- Database Objects.
+- Dependencies.
+- Indexing Errors.
+
+Actions:
+
+- View Knowledge.
+- Refresh Knowledge.
+- Rebuild Knowledge.
+- View Indexing Logs.
+- Remove Application Registration.
+
+Removing an application registration must not silently delete its source repository.
+
+Require explicit confirmation before deleting stored knowledge.
+
+### Repository knowledge status
+
+Support:
+
+- NOT_INDEXED
+- INDEXING
+- CURRENT
+- STALE
+- FAILED
+- PARTIALLY_INDEXED
+
+Clearly distinguish repository commit SHA from indexed commit SHA.
+
+---
+
+# 7. PHASE 3 – REPOSITORY KNOWLEDGE BUILDER
+
+Implement a persistent knowledge builder.
+
+### Initial indexing
+
+When an application is registered for the first time:
+
+1. Validate repository.
+2. Identify repository structure.
+3. Identify programming languages.
+4. Identify Maven modules.
+5. Parse Java files.
+6. Parse SQL and PL/SQL files.
+7. Extract APIs.
+8. Extract application components.
+9. Extract dependencies.
+10. Extract database relationships.
+11. Extract tests.
+12. Build dependency graph.
+13. Persist structured knowledge.
+14. Build Lucene search index.
+15. Record indexed commit SHA.
+
+### Java analysis
+
+Extract:
+
+- Package.
+- Class.
+- Interface.
+- Enum.
+- Method.
+- Constructor.
+- Fields.
+- Annotations.
+- Inheritance.
+- Implementations.
+- Method invocations.
+- Imports.
+- Dependencies.
+- REST mappings.
+- Spring beans.
+- Repository and service classes.
+- Transaction annotations.
+- JMS integrations.
+- Configuration references.
+
+Where possible, identify:
+
+- Caller methods.
+- Called methods.
+- Direct dependencies.
+- Indirect dependencies.
+
+Use JavaParser AST analysis rather than regex-only extraction.
+
+### Database analysis
+
+Analyse SQL and PL/SQL files.
+
+Extract:
+
+- Tables.
+- Views.
+- Sequences.
+- Procedures.
+- Functions.
+- Packages.
+- Triggers.
+- Synonyms.
+- SQL statements.
+- INSERT, UPDATE, DELETE and SELECT operations.
+- Table references.
+- Procedure calls.
+- Function calls.
+- Database object dependencies.
+
+Identify Java-to-database mappings using:
+
+- JDBC SQL statements.
+- Named queries.
+- JPA annotations.
+- Entity mappings.
+- MyBatis mappings.
+- Stored procedure calls.
+- Spring JDBC templates.
+
+Where a mapping cannot be established confidently, mark it as UNKNOWN or INFERRED.
+
+Do not invent database relationships.
+
+### Oracle support
+
+Support Oracle-specific SQL and PL/SQL syntax.
+
+Analyse repository SQL scripts without connecting to an Oracle database.
+
+Design an optional future extension for read-only Oracle metadata extraction.
+
+Do not implement live Oracle access as a mandatory dependency.
+
+### Evidence
+
+Every extracted fact must have evidence wherever possible:
+
+- Repository.
+- Branch.
+- Commit SHA.
+- Relative file path.
+- Class.
+- Method.
+- Line number or line range.
+- Relationship type.
+- Extraction method.
+- Confidence.
+
+Classify findings as:
+
+- FACT
+- INFERRED
+- HEURISTIC
+- UNKNOWN
+
+Never present an inference as a confirmed fact.
+
+---
+
+# 8. PHASE 4 – FILESYSTEM KNOWLEDGE STORE
+
+Use filesystem storage instead of Oracle or another mandatory database.
+
+Suggested structure:
+
+knowledge-store/
+
+    repositories/
+        application-a/
+            repository.json
+            index-metadata.json
+
+            snapshots/
+                commit-sha/
+                    architecture.json
+                    components.json
+                    classes.json
+                    methods.json
+                    dependencies.json
+                    apis.json
+                    database-objects.json
+                    java-database-mapping.json
+                    tests.json
+
+            history/
+                changes.json
+
+    search-index/
+        application-a/
+
+    analysis-results/
+
+    historical-analysis/
+
+    configuration/
+
+Use JSON for structured metadata.
+
+Use Apache Lucene for persistent search indexing.
+
+Use JGraphT for graph construction and traversal.
+
+Persist graph relationships as structured JSON so graphs can be rebuilt.
+
+### Filesystem requirements
+
+Implement:
+
+- Atomic file writes.
+- Schema versioning.
+- Knowledge snapshot versioning.
+- Backup and recovery.
+- File integrity checks.
+- Directory locking where necessary.
+- Concurrent indexing protection.
+- Safe path resolution.
+- Index rebuild capability.
+- Handling of corrupted metadata.
+- Recovery from interrupted indexing.
+
+Do not store duplicate copies of complete source files.
+
+Store references and evidence locations instead.
+
+Do not store credentials, tokens, passwords or secrets in knowledge files.
+
+---
+
+# 9. PHASE 5 – INCREMENTAL KNOWLEDGE REFRESH
+
+This is a critical requirement.
+
+Do not perform full indexing every time.
+
+After initial indexing:
+
+1. Detect the latest repository commit.
+2. Compare it with the indexed commit SHA.
+3. Identify added files.
+4. Identify modified files.
+5. Identify deleted files.
+6. Reanalyse only affected files.
+7. Update affected metadata.
+8. Update graph relationships.
+9. Remove obsolete nodes and edges.
+10. Update Lucene documents.
+11. Save the new snapshot.
+12. Update indexed commit SHA.
+
+If there are no repository changes, display:
+
+"Repository knowledge is already up to date."
+
+### Dependency impact during refresh
+
+If a changed Java class affects other components:
+
+- Identify its existing graph relationships.
+- Update the affected dependency records.
+- Preserve unaffected records.
+- Avoid unnecessary full repository parsing.
+
+Implement periodic full reconciliation to detect stale or missing relationships.
+
+Do not claim incremental indexing is correct unless deleted and modified relationships are handled correctly.
+
+---
+
+# 10. PHASE 6 – GITHUB COPILOT CLI INTEGRATION
+
+Integrate GitHub Copilot CLI through a dedicated runtime adapter.
+
+Do not tightly couple the impact-analysis engine to Copilot CLI.
+
+Create:
+
+```java
+public interface AgentRuntime {
+    AgentResponse execute(AgentRequest request);
+}
+```
+
+Implement:
+
+- CopilotCliRuntime.
+- CopilotCliAdapter.
+- CopilotEnvironmentInitializer.
+- CopilotAuthenticationService.
+- CopilotConnectivityService.
+
+Design the interface so another approved AI runtime can be introduced later.
+
+### 10.1 Enterprise proxy configuration
+
+Our enterprise environment normally requires proxy configuration before GitHub access.
+
+The expected sequence is:
+
+1. Configure corporate proxy.
+2. Verify connectivity to GitHub.
+3. Authenticate with GitHub.
+4. Authorize and validate Copilot access.
+5. Initialize Copilot CLI.
+6. Start AI requests.
+
+Implement this workflow explicitly.
+
+Support configurable:
+
+- Proxy enabled/disabled.
+- Proxy host.
+- Proxy port.
+- Proxy username, if required.
+- Proxy password, if required.
+- Proxy bypass hosts.
+- GitHub host.
+- Authentication method.
+- CLI executable path.
+- Authentication validation.
+- Copilot entitlement/access validation.
+
+Do not hard-code proxy details.
+
+Use environment variables or an enterprise-approved secret provider for proxy credentials.
+
+Ensure proxy settings are passed to the Copilot CLI process using supported mechanisms.
+
+Do not assume that configuring a proxy in Java automatically configures the child CLI process.
+
+### 10.2 GitHub authentication
+
+Support enterprise-approved authentication workflows.
+
+Prefer reuse of the authenticated GitHub CLI/Copilot CLI session where supported.
+
+Provide a controlled interactive authentication setup process.
+
+Do not assume a standard GitHub PAT automatically provides Copilot CLI access.
+
+If token-based authentication is supported by the installed CLI version, make it configurable.
+
+Do not invent authentication commands or assume CLI flags.
+
+First detect the installed Copilot CLI version and verify the supported authentication workflow.
+
+Do not print tokens, passwords, cookies or authorization headers.
+
+Do not save authentication tokens in:
+
+- application.yml
+- Git repositories
+- Knowledge Store
+- Application logs
+- Analysis reports
+- Browser local storage
+
+### 10.3 Copilot authorization
+
+After authentication, validate that the account has the required Copilot entitlement.
+
+A successful GitHub login must not automatically be treated as successful Copilot authorization.
+
+Show separate statuses:
+
+- Proxy Status.
+- GitHub Connectivity.
+- GitHub Authentication.
+- Copilot Authorization.
+- CLI Availability.
+- Overall Connection Status.
+
+### 10.4 Connection screen
+
+Create a GitHub Copilot Connection page.
+
+Display:
+
+| Check | Status |
+|---|---|
+| CLI Installed | Success / Failed |
+| Proxy Configured | Success / Failed |
+| GitHub Reachable | Success / Failed |
+| GitHub Authenticated | Success / Failed |
+| Copilot Authorized | Success / Failed |
+| Copilot Ready | Success / Failed |
+
+Provide buttons:
+
+- Validate CLI.
+- Configure Proxy.
+- Authenticate.
+- Validate Copilot Access.
+- Test Connection.
+
+Do not expose secrets in the UI.
+
+### 10.5 Configuration file
+
+Create separate configuration properties.
+
+Example:
+
+```yaml
+rie:
+  copilot:
+    cli:
+      enabled: true
+      executable-path: "${COPILOT_CLI_PATH:copilot}"
+
+      proxy:
+        enabled: "${GITHUB_PROXY_ENABLED:true}"
+        host: "${GITHUB_PROXY_HOST:}"
+        port: "${GITHUB_PROXY_PORT:}"
+        username: "${GITHUB_PROXY_USERNAME:}"
+        password: "${GITHUB_PROXY_PASSWORD:}"
+        non-proxy-hosts: "${GITHUB_PROXY_BYPASS:localhost|127.0.0.1}"
+
+      github:
+        host: "github.com"
+        authentication:
+          method: "interactive"
+          validate-authentication: true
+
+      authorization:
+        validate-copilot-access: true
+
+      execution:
+        timeout-seconds: 600
+        max-retries: 2
+        max-output-size-mb: 20
+
+      logging:
+        enabled: true
+        log-command: true
+        log-prompt: false
+        log-response: false
+```
+
+Treat this as a configuration structure, not proof that every property is natively supported by the CLI.
+
+Implement and document the Java-side configuration handling.
+
+Validate required values during startup.
+
+Do not make an application start successfully while silently ignoring an invalid proxy or authentication configuration.
+
+Allow the application to start in a degraded state if Copilot is not configured, so repository indexing and other non-AI functionality remain available.
+
+### 10.6 Secure process execution
+
+Use Java ProcessBuilder.
+
+Do not execute arbitrary shell command strings.
+
+Construct command arguments as a controlled argument list.
+
+Implement:
+
+- Execution timeout.
+- Process termination.
+- Output size limits.
+- Standard output and error capture.
+- Secure temporary files, if required.
+- Cleanup of temporary context.
+- Exit code validation.
+- Structured response parsing.
+- Retry policy.
+- Cancellation.
+- Execution audit records.
+
+Never allow an AI agent to execute arbitrary shell commands generated from user input.
+
+Never allow Copilot to modify source repositories by default.
+
+Use read-only analysis behaviour.
+
+Disable write-capable tools and permissions using the actual supported CLI configuration.
+
+Verify the available CLI options rather than inventing them.
+
+---
+
+# 11. PHASE 7 – IMPACT ANALYSIS UI
+
+Create a professional Impact Analysis page.
+
+The user should be able to:
+
+1. Enter a requirement in natural language.
+2. Select one or multiple applications.
+3. Select repository branches/snapshots where supported.
+4. Start impact analysis.
+5. Monitor progress.
+6. Inspect intermediate results.
+7. View the final report.
+
+Example requirement:
+
+"Add a new customer status validation before processing payment. The system should reject payments for blocked customers and record the rejection reason."
+
+The platform should understand business concepts such as:
+
+- Customer.
+- Customer Status.
+- Payment.
+- Validation.
+- Rejection.
+- Rejection Reason.
+
+Do not treat this as a simple keyword search.
+
+---
+
+# 12. PHASE 8 – AI ORCHESTRATOR AND AGENTS
+
+Implement the following logical agents.
+
+## Agent 1: Requirement Analyst
+
+Responsibilities:
+
+- Understand the natural-language requirement.
+- Identify business entities.
+- Identify functional concepts.
+- Identify expected behaviour.
+- Identify business rules.
+- Identify affected operations.
+- Identify assumptions.
+- Identify missing information.
+- Break the requirement into smaller functional changes.
+
+Output:
+
+```json
+{
+  "requirementSummary": "",
+  "functionalConcepts": [],
+  "businessEntities": [],
+  "expectedBehaviours": [],
+  "businessRules": [],
+  "assumptions": [],
+  "unknowns": [],
+  "subRequirements": []
+}
+```
+
+Do not invent missing business rules.
+
+## Agent 2: Knowledge Retrieval Agent
+
+Responsibilities:
+
+- Retrieve relevant repository knowledge.
+- Search Java classes and methods.
+- Search APIs.
+- Search database objects.
+- Search Java-to-database mappings.
+- Traverse dependency graph.
+- Identify direct and indirect relationships.
+- Identify relevant tests.
+- Identify historical changes where available.
+
+Use a combination of:
+
+- Lucene search.
+- Structured filters.
+- Graph traversal.
+- Requirement concepts.
+- Repository metadata.
+
+Do not retrieve the entire repository.
+
+## Agent 3: Context Builder
+
+Create a controlled context package containing:
+
+- Requirement summary.
+- Functional concepts.
+- Relevant applications.
+- Relevant components.
+- Relevant classes.
+- Relevant methods.
+- APIs.
+- Database objects.
+- Dependency relationships.
+- Existing tests.
+- Evidence references.
+- Repository commit information.
+- Historical change evidence, where available.
+
+Include evidence locations.
+
+Do not send credentials or unrelated source content.
+
+The context package must be size-limited.
+
+Provide a UI to inspect the exact context before or during Copilot execution.
+
+## Agent 4: Impact Analyst
+
+Use Copilot CLI to analyse the retrieved context.
+
+Ask it to identify:
+
+- Directly impacted components.
+- Indirectly impacted components.
+- APIs requiring changes.
+- Database changes.
+- SQL/PLSQL changes.
+- Integration changes.
+- Configuration changes.
+- Required new components.
+- Existing tests requiring modification.
+- New tests required.
+- Potential regression areas.
+
+Require evidence for every proposed impact.
+
+For every finding, ask Copilot to provide:
+
+- Application.
+- Component.
+- File.
+- Class.
+- Method.
+- Line reference, if available.
+- Reason for impact.
+- Relationship to the requirement.
+- Evidence type.
+- Confidence.
+- Suggested change.
+
+If evidence is unavailable, label the finding as a hypothesis.
+
+## Agent 5: Validation Agent
+
+Independently validate the impact findings against repository knowledge.
+
+Check:
+
+- Does the referenced file exist?
+- Does the class exist?
+- Does the method exist?
+- Does the relationship exist?
+- Does the cited database object exist?
+- Is the evidence from the correct repository commit?
+- Is the proposed impact supported by the requirement?
+- Are indirect dependencies valid?
+- Are there missing tests?
+- Are there unsupported assumptions?
+
+Reject fabricated or unverifiable evidence.
+
+Identify potential false positives.
+
+Identify potentially missed impacts.
+
+## Agent 6: Effort Estimator
+
+Estimate effort separately for:
+
+- Requirement analysis.
+- Java development.
+- Database development.
+- API changes.
+- Integration changes.
+- Unit testing.
+- Integration testing.
+- Regression testing.
+- Deployment/configuration.
+- Total effort.
+
+Provide:
+
+- Optimistic estimate.
+- Most likely estimate.
+- Pessimistic estimate.
+- Assumptions.
+- Complexity.
+- Uncertainties.
+
+Do not present effort estimates as guaranteed values.
+
+---
+
+# 13. PHASE 9 – LIVE PROGRESS TRACKING
+
+Use background jobs and SSE.
+
+The user must be able to monitor the analysis without waiting on a blocking HTTP request.
+
+Implement these progress stages:
+
+### Step 1: Requirement Understanding
+
+Display:
+
+- Requirement summary.
+- Functional concepts.
+- Business entities.
+- Expected behaviour.
+- Business rules.
+- Assumptions.
+- Unknowns.
+
+### Step 2: Knowledge Retrieval
+
+Display:
+
+- Selected applications.
+- Repository versions.
+- Relevant classes.
+- Relevant methods.
+- APIs.
+- Database objects.
+- Dependencies.
+- Relevant tests.
+
+### Step 3: Context Preparation
+
+Display:
+
+- Context package status.
+- Context size.
+- Evidence count.
+- Selected repository snapshots.
+- Files/classes included.
+- Context validation status.
+
+Provide a button to inspect the context.
+
+### Step 4: Copilot CLI Execution
+
+Display:
+
+- Proxy status.
+- GitHub authentication status.
+- Copilot authorization status.
+- CLI execution status.
+- Start time.
+- Execution duration.
+- Progress messages.
+- Errors, if any.
+
+Never display authentication secrets.
+
+### Step 5: Impact Analysis
+
+Display:
+
+- Direct impacts.
+- Indirect impacts.
+- Database impacts.
+- API impacts.
+- Integration impacts.
+- Test impacts.
+
+### Step 6: Validation
+
+Display:
+
+- Verified findings.
+- Rejected findings.
+- Unsupported findings.
+- Missing evidence.
+- Potential missed impacts.
+
+### Step 7: Report Generation
+
+Display:
+
+- Report generation status.
+- Effort estimation status.
+- Final analysis status.
+
+Support:
+
+- Cancel.
+- Retry failed stages where safe.
+- View previous runs.
+- Reopen completed analyses.
+
+Persist job state so a browser refresh does not lose progress.
+
+Do not rerun a completed analysis merely because the user refreshes the page.
+
+---
+
+# 14. PHASE 10 – IMPACT ANALYSIS RESULTS
+
+Create a dedicated results screen.
+
+### Summary dashboard
+
+Display:
+
+- Number of applications analysed.
+- High-impact components.
+- Medium-impact components.
+- Low-impact components.
+- APIs impacted.
+- Database objects impacted.
+- Tests impacted.
+- Potential regression areas.
+- Unverified findings.
+
+### Component impact table
+
+Columns:
+
+- Application.
+- Component.
+- Class.
+- Method.
+- Impact Category.
+- Impact Level.
+- Confidence.
+- Evidence Status.
+- Reason.
+- Suggested Change.
+
+Impact categories:
+
+- Java.
+- API.
+- Database.
+- PL/SQL.
+- Integration.
+- Configuration.
+- Testing.
+- Infrastructure.
+
+Impact levels:
+
+- HIGH
+- MEDIUM
+- LOW
+- UNKNOWN
+
+### Evidence viewer
+
+Display:
+
+- Repository.
+- Branch.
+- Commit SHA.
+- File path.
+- Class.
+- Method.
+- Line number/range.
+- Relationship.
+- Evidence type.
+- Confidence.
+
+### Report export
+
+Support:
+
+- Markdown.
+- JSON.
+
+Do not include secrets or unnecessary source-code contents in exported reports.
+
+---
+
+# 15. PHASE 11 – HISTORICAL CHANGE INTELLIGENCE
+
+Implement a mechanism to learn from completed changes.
+
+Where repository history is available, extract:
+
+- Git commits.
+- Commit messages.
+- Changed files.
+- Changed classes.
+- Changed methods, where detectable.
+- Changed SQL files.
+- Changed database objects.
+- Pull request descriptions, only if an approved integration is available.
+- Related tests.
+
+Use this history as supporting evidence during impact analysis.
+
+Do not treat historical changes as guaranteed predictions.
+
+Design the data model so actual merged changes can later be compared with predicted impacts.
+
+Provide feedback functionality:
+
+- Correct impact.
+- Incorrect impact.
+- Missing impact.
+- False positive.
+- Additional information.
+
+Use feedback to evaluate and improve retrieval and analysis.
+
+Do not automatically modify the underlying source code or model behaviour based on unverified feedback.
+
+---
+
+# 16. PHASE 12 – ACCURACY AND QUALITY MEASUREMENT
+
+This is one of the most important requirements.
+
+Do not use keyword matching as the primary impact decision mechanism.
+
+Static repository analysis should provide evidence and relationships.
+
+AI should reason over the retrieved evidence.
+
+Implement an evaluation framework.
+
+Support a benchmark dataset containing historical requirements and their actual changed components.
+
+Measure:
+
+- Precision.
+- Recall.
+- F1 score.
+- Top-5 hit rate.
+- False-positive rate.
+- False-negative rate.
+- Evidence validation rate.
+
+Separate:
+
+1. Impact prediction accuracy.
+2. Effort estimation accuracy.
+3. Evidence quality.
+4. Retrieval quality.
+
+Provide an accuracy dashboard.
+
+Do not claim the system achieves 80–90% accuracy until it has been evaluated against a representative, reviewed dataset.
+
+Design for measurable improvement rather than unsupported accuracy claims.
+
+---
+
+# 17. PHASE 13 – ENTERPRISE SECURITY
+
+Security is mandatory.
+
+Implement security controls throughout the application.
+
+## Repository access
+
+- Read-only source repository access by default.
+- Never modify source files.
+- Never execute repository scripts.
+- Never run Maven builds inside scanned repositories unless explicitly configured and approved.
+- Never execute SQL or PL/SQL scripts.
+- Do not automatically download external dependencies from unapproved repositories.
+- Validate repository paths.
+- Prevent directory traversal.
+- Prevent symlink/path escape.
+- Restrict repository access to approved locations.
+
+## Secret detection
+
+Detect and redact likely secrets in:
+
+- Java files.
+- YAML files.
+- Properties files.
+- SQL files.
+- Configuration files.
+- Logs.
+- Copilot context.
+
+Do not persist secret values.
+
+If a secret is found, record only the finding location and secret category.
+
+Do not transmit detected secrets to Copilot.
+
+## Copilot security
+
+- Use approved enterprise authentication.
+- Use approved proxy configuration.
+- Do not hard-code tokens.
+- Do not log tokens.
+- Do not expose authentication details in the UI.
+- Do not send complete repositories to Copilot.
+- Send only approved, relevant context.
+- Keep context inspectable.
+- Apply configurable context limits.
+- Prevent arbitrary command execution.
+- Disable source modification.
+- Apply execution timeout.
+- Audit every Copilot invocation.
+- Record context identifiers and hashes where appropriate.
+- Avoid logging proprietary source content.
+
+IMPORTANT:
+
+GitHub Copilot CLI may transmit supplied context to a cloud-backed service.
+
+Do not assume that using the CLI locally means the AI processing is local.
+
+Make the Copilot integration configurable and disabled until the organisation's required security approval is obtained.
+
+If approval is unavailable, allow repository knowledge indexing and retrieval to work without Copilot.
+
+## Application security
+
+Implement:
+
+- Input validation.
+- Output encoding.
+- Secure error handling.
+- Safe file operations.
+- Configurable authentication and authorization.
+- Role-based access control extension points.
+- Audit logging.
+- Secure session handling.
+- CORS restrictions.
+- Request size limits.
+- Rate limiting where appropriate.
+- Dependency vulnerability checks where supported.
+
+Do not introduce default administrator passwords.
+
+Do not expose filesystem paths or stack traces unnecessarily.
+
+---
+
+# 18. PHASE 14 – APPLICATION CONFIGURATION
+
+Create well-organised configuration sections for:
+
+- Repository scanning.
+- Knowledge storage.
+- Lucene indexing.
+- Incremental refresh.
+- Copilot CLI.
+- Proxy.
+- Authentication.
+- Authorization.
+- Agent execution.
+- Context limits.
+- Job execution.
+- Logging.
+- Security.
+- Audit.
+- Reporting.
+
+Support environment-variable overrides.
+
+Provide an example configuration file with placeholders only.
+
+Do not commit actual credentials.
+
+Provide `.gitignore` entries for:
+
+- Local credentials.
+- Environment files.
+- Logs.
+- Temporary files.
+- Knowledge-store data where appropriate.
+- Copilot execution artefacts.
+- Build output.
+
+---
+
+# 19. PHASE 15 – TESTING
+
+Create comprehensive automated tests.
+
+### Unit tests
+
+Test:
+
+- Java parser.
+- SQL parser.
+- PL/SQL parser.
+- Dependency graph.
+- JSON knowledge store.
+- Lucene indexing.
+- Incremental indexing.
+- Deleted-file handling.
+- Evidence validation.
+- Requirement decomposition.
+- Context building.
+- Confidence calculation.
+- Process execution security.
+
+### Integration tests
+
+Test:
+
+- Repository registration.
+- Initial indexing.
+- Knowledge persistence.
+- Incremental refresh.
+- Multiple applications.
+- Lucene search.
+- Dependency traversal.
+- Impact-analysis job lifecycle.
+- SSE updates.
+- Copilot adapter using a mocked runtime.
+- Report generation.
+
+### Security tests
+
+Test:
+
+- Path traversal.
+- Symlink escape.
+- Malicious repository filenames.
+- Secret redaction.
+- Token leakage in logs.
+- Command injection.
+- Arbitrary shell execution prevention.
+- Oversized output.
+- Process timeout.
+- Unauthorized operations.
+- Temporary file cleanup.
+
+### Copilot integration tests
+
+Do not require a live Copilot account for normal automated tests.
+
+Use a mock AgentRuntime for CI tests.
+
+Provide a separate optional integration test that requires explicit configuration and an authenticated Copilot environment.
+
+Never make a live cloud AI call during standard unit-test execution.
+
+---
+
+# 20. PHASE 16 – DOCUMENTATION
+
+Create:
+
+1. README.md
+2. Architecture.md
+3. Installation.md
+4. Configuration.md
+5. Repository-Registration.md
+6. Knowledge-Indexing.md
+7. Incremental-Refresh.md
+8. GitHub-Copilot-Setup.md
+9. Proxy-Configuration.md
+10. Authentication.md
+11. Security.md
+12. Impact-Analysis.md
+13. Troubleshooting.md
+14. Testing.md
+
+Include:
+
+- Prerequisites.
+- Java 21 setup.
+- Maven build.
+- React setup.
+- Approved dependency configuration.
+- Proxy setup.
+- GitHub authentication.
+- Copilot CLI installation.
+- Copilot authorization.
+- Application startup.
+- Repository registration.
+- Knowledge indexing.
+- Impact analysis.
+- Troubleshooting.
+
+Do not document unverified CLI commands as confirmed commands.
+
+Where CLI syntax depends on the installed version, explain how to verify it.
+
+---
+
+# 21. IMPLEMENTATION RULES
+
+Follow these rules throughout development.
+
+1. Implement actual working functionality, not placeholder classes.
+2. Do not leave critical business methods empty.
+3. Do not use hard-coded sample results in production code.
+4. Do not simulate successful Copilot execution.
+5. Do not invent repository dependencies.
+6. Do not use regex-only parsing for complex Java analysis.
+7. Do not perform a full repository scan for every impact request.
+8. Do not store source-code copies unnecessarily.
+9. Do not store credentials in JSON knowledge files.
+10. Do not use Oracle as a mandatory knowledge database.
+11. Do not introduce Python runtime dependencies.
+12. Do not introduce unapproved external AI services.
+13. Do not use unrestricted shell execution.
+14. Do not silently ignore errors.
+15. Do not claim accuracy without benchmarking.
+16. Do not automatically modify repositories.
+17. Do not assume GitHub authentication implies Copilot authorization.
+18. Do not assume Java proxy configuration automatically applies to Copilot CLI.
+19. Do not invent unsupported Copilot CLI options.
+20. Keep components modular and replaceable.
+
+Use dependency injection.
+
+Use interfaces for replaceable components.
+
+Use DTOs for API contracts.
+
+Use structured logging.
+
+Use meaningful exception handling.
+
+Add JavaDoc for important public services and interfaces.
+
+Follow SOLID principles.
+
+Avoid unnecessary overengineering.
+
+---
+
+# 22. REQUIRED EXECUTION PLAN
+
+Execute the implementation in the following order, without waiting for separate user instructions between phases.
+
+### Phase A
+Inspect the current project directory.
+
+If it is empty, create the complete project.
+
+If an existing project is present, inspect it before making changes.
+
+### Phase B
+Create the backend and frontend foundations.
+
+Compile the backend.
+
+Build the frontend.
+
+Fix errors.
+
+### Phase C
+Implement repository registration and multi-application management.
+
+### Phase D
+Implement repository parsers and knowledge extraction.
+
+### Phase E
+Implement JSON filesystem storage and Lucene indexing.
+
+### Phase F
+Implement dependency graph and incremental indexing.
+
+### Phase G
+Implement GitHub Copilot CLI connection management, proxy configuration, authentication checks and authorization validation.
+
+### Phase H
+Implement the AI orchestrator and agent interfaces.
+
+### Phase I
+Implement requirement understanding, knowledge retrieval and context preparation.
+
+### Phase J
+Implement impact analysis, evidence validation and effort estimation.
+
+### Phase K
+Implement all UI screens and live progress tracking.
+
+### Phase L
+Implement reports, historical intelligence and accuracy evaluation.
+
+### Phase M
+Implement security controls and automated tests.
+
+### Phase N
+Run complete backend and frontend builds.
+
+Fix all compilation errors, failing tests and integration issues that can be resolved in the available environment.
+
+Do not mark a phase complete merely because its files have been generated.
+
+---
+
+# 23. FINAL ACCEPTANCE CRITERIA
+
+The application is considered implemented only when the following capabilities work.
+
+### Repository Knowledge
+
+- Register multiple repositories.
+- Index a repository.
+- Persist extracted knowledge.
+- Search indexed knowledge.
+- View application knowledge.
+- Detect repository changes.
+- Incrementally refresh knowledge.
+- Handle modified and deleted files.
+- Maintain repository commit history.
+
+### Copilot Integration
+
+- Detect Copilot CLI installation.
+- Configure proxy.
+- Verify GitHub connectivity.
+- Verify authentication.
+- Verify Copilot authorization.
+- Show connection status.
+- Execute a controlled Copilot request.
+- Handle timeout and errors.
+- Protect credentials.
+- Work in mocked mode without live Copilot access.
+
+### Impact Analysis
+
+- Accept natural-language requirements.
+- Understand functional concepts.
+- Retrieve relevant repository knowledge.
+- Prepare inspectable context.
+- Execute AI analysis when authorised.
+- Validate evidence.
+- Identify direct and indirect impacts.
+- Estimate effort.
+- Generate reports.
+- Persist analysis history.
+
+### Enterprise Quality
+
+- Multiple applications supported.
+- No mandatory Oracle database.
+- No Python runtime dependency.
+- No unapproved external AI services.
+- Read-only repository scanning.
+- No arbitrary shell execution.
+- No credentials in source control.
+- Automated tests available.
+- Documentation complete.
+
+---
+
+# 24. FINAL DELIVERY REPORT
+
+After completing the implementation, provide a summary containing:
+
+1. Architecture implemented.
+2. Backend modules created.
+3. Frontend screens created.
+4. Knowledge extraction capabilities.
+5. Filesystem knowledge structure.
+6. Incremental indexing implementation.
+7. Copilot CLI integration details.
+8. Proxy and authentication workflow.
+9. Security controls implemented.
+10. Automated tests executed.
+11. Build and test results.
+12. Features that require a live enterprise Copilot environment.
+13. Features that require enterprise security approval.
+14. Known limitations.
+15. Exact commands to start the application.
+
+Clearly distinguish:
+
+- Fully implemented.
+- Implemented but not integration-tested.
+- Mocked.
+- Pending enterprise configuration.
+- Not implemented.
+
+Do not report success for functionality that has not been tested.
+
+**FINAL INSTRUCTION:**
+
+Start implementation now.
+
+Work through every phase sequentially. Make reasonable engineering decisions without repeatedly asking for confirmation.
+
+If a capability depends on unavailable enterprise credentials, network access, permissions or external services, implement the integration interface, configuration, validation and mock-based tests. Clearly document the remaining environment-dependent step.
+
+Prioritise a secure, maintainable and evidence-driven platform over a superficial demonstration.
+
+The final result must be a working end-to-end application, not merely an architectural proposal.
