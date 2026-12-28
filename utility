@@ -1,0 +1,9 @@
+├── agents/
+│   ├── AgentBA       # Business Analyst
+│   ├── AgentSM       # Scrum Master
+│   ├── AgentUS       # User Stories
+│   ├── AgentIA       # Impact Analysis (Existing Agent 1)
+│   ├── AgentD        # Development (New Agent 2)
+│   ├── AgentT        # Testing
+│   ├── AgentCI       # CI/CD
+│   └── AgentR        # Release Management
