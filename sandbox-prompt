@@ -1,166 +1,110 @@
-# IMPORTANT CHANGE: LOCAL FILE-BASED DATA STORAGE
+# NEXUS-SDLC – Three-Service Test Environment
+## Master Implementation Prompt for GitHub Copilot Agent Mode
 
-This requirement overrides all previous database-related instructions.
+Act as a Senior Java Solution Architect and Full-Stack Developer. Build a simple, realistic, interconnected test environment that will be used to validate two independent AI agents:
 
-For this test environment, **do not use any database whatsoever**.
+1. **AgentIA – Impact Analysis Agent:** Analyses a business requirement and identifies all impacted services, APIs, DTOs, entities, methods, configurations and UI components.
+2. **AgentD – Development Agent:** Consumes the approved impact analysis, prepares an implementation plan, and implements approved changes.
 
-Do not use:
-- H2
-- Oracle
-- MySQL
-- PostgreSQL
-- Any embedded database
-- Spring Data JPA
-- Hibernate
-- JDBC
-- Database tables
-- Database migration tools
+The objective is to create a realistic multi-service application where a business requirement can affect one or more services. The codebase must contain genuine dependencies so that AgentIA can discover actual relationships from source code rather than relying on artificial keywords or predefined impact mappings.
 
-All application data must be stored in local files.
+Build the application under a single root folder, with three independently executable Spring Boot services and one UI application.
 
-## 1. Storage Architecture
+---
 
-Each Spring Boot application must maintain its own independent local data directory.
+# 1. Mandatory Technology Stack and Restrictions
+
+Use the following technology stack:
+
+- Java 21 / OpenJDK 21
+- Spring Boot
+- Maven
+- REST APIs for inter-service communication
+- Jackson for JSON processing
+- HTML, CSS and JavaScript for a lightweight UI, unless an approved existing React + TypeScript setup is available.
+- Local filesystem JSON files for persistent storage.
+
+### Strict restrictions
+
+1. Do not use Python.
+2. Do not use any database.
+3. Do not use H2, Oracle, MySQL, PostgreSQL, MongoDB, SQLite or any other database.
+4. Do not use Spring Data JPA, Hibernate, JDBC, database tables or database migrations.
+5. Do not introduce Kafka, RabbitMQ, Redis, Kubernetes or Docker as mandatory components.
+6. Do not introduce unnecessary frameworks or complicated abstractions.
+7. Do not implement JUnit tests. This test environment is intended to be used for testing the AI agents, not to introduce a JUnit test suite.
+8. Do not use external cloud services.
+9. Do not download dependencies manually from the internet.
+10. Do not bypass enterprise proxy or repository restrictions.
+
+### Maven dependency restrictions
+
+All Maven dependencies, plugins and JAR files must be resolved exclusively through UBS-authorized internal Maven repositories.
+
+Before starting:
+- Inspect the existing Maven configuration and `settings.xml`.
+- Reuse the existing approved repository configuration.
+- Do not modify global Maven settings.
+- Do not add Maven Central or other external repositories.
+- Do not manually download dependencies.
+- Do not bypass the enterprise proxy.
+- If a required dependency is unavailable from an approved internal repository, stop and report the dependency and issue.
+
+Prefer dependencies already available through the approved Spring Boot dependency set.
+
+---
+
+# 2. Application Architecture
+
+Create the following folder structure:
 
 ```text
 NEXUS-SDLC-TEST-ENVIRONMENT/
 │
 ├── customer-service/
 │   ├── src/
+│   │   └── main/
+│   │       ├── java/
+│   │       └── resources/
 │   ├── data/
 │   │   └── customers.json
-│   └── pom.xml
+│   ├── pom.xml
+│   └── README.md
 │
 ├── transaction-service/
 │   ├── src/
+│   │   └── main/
+│   │       ├── java/
+│   │       └── resources/
 │   ├── data/
 │   │   └── transactions.json
-│   └── pom.xml
+│   ├── pom.xml
+│   └── README.md
 │
 ├── risk-management-service/
 │   ├── src/
+│   │   └── main/
+│   │       ├── java/
+│   │       └── resources/
 │   ├── data/
 │   │   ├── risk-rules.json
 │   │   ├── blocked-beneficiaries.json
 │   │   └── risk-evaluations.json
-│   └── pom.xml
+│   ├── pom.xml
+│   └── README.md
 │
-└── test-environment-ui/
-```
-
-Use JSON files for persistent storage.
-
-## 2. File Storage Implementation
-
-Implement a simple reusable file-storage utility within each application.
-
-Responsibilities:
-
-- Read JSON files.
-- Convert JSON into Java objects.
-- Create JSON files if they do not exist.
-- Save new records.
-- Update existing records.
-- Delete records.
-- Retrieve records by ID.
-- Retrieve all records.
-
-Use Jackson, preferably the version already available through the approved Spring Boot dependency set.
-
-Do not introduce additional dependencies unless necessary.
-
-## 3. Data Persistence Rules
-
-### Customer Service
-Persist customer records in:
-
-`customer-service/data/customers.json`
-
-### Transaction Service
-Persist transaction records in:
-
-`transaction-service/data/transactions.json`
-
-### Risk Management Service
-Persist risk configuration and evaluation records in:
-
-- `risk-management-service/data/risk-rules.json`
-- `risk-management-service/data/blocked-beneficiaries.json`
-- `risk-management-service/data/risk-evaluations.json`
-
-All three applications must maintain independent data.
-
-Transaction Service must retrieve customer information through Customer Service REST APIs, not by reading Customer Service files.
-
-Similarly, it must retrieve risk decisions through Risk Management Service REST APIs.
-
-Never allow one application to access another application's local data directory.
-
-## 4. Data Integrity and File Safety
-
-Implement basic file-handling safeguards:
-
-- Use synchronized access or appropriate locking for concurrent reads and writes.
-- Prevent simultaneous writes from corrupting JSON files.
-- Write updates to a temporary file first.
-- Replace the original file only after the temporary file is successfully written.
-- Preserve existing records during updates.
-- Handle missing or empty files gracefully.
-- Handle malformed JSON with a clear error message.
-- Do not silently overwrite corrupted files.
-- Create backup copies before destructive operations where appropriate.
-- Generate unique IDs safely.
-- Avoid duplicate IDs.
-
-For this simple test environment, in-memory collections may be used during processing, but persistent storage must always be local JSON files.
-
-## 5. Configuration
-
-Allow each application's data directory to be configured externally.
-
-Example:
-
-```properties
-app.storage.directory=./data
-```
-
-Do not hardcode absolute Windows or Linux paths.
-
-Resolve relative paths against the application's configured working directory.
-
-## 6. Initial Data
-
-Create default JSON files when they do not exist.
-
-Provide a few sample risk rules and blocked-beneficiary records.
-
-Do not automatically recreate or overwrite customer and transaction data when the application restarts.
-
-Application restart must preserve existing data.
-
-## 7. UI Behaviour
-
-The UI must continue communicating with the three Spring Boot applications through REST APIs.
-
-It must not read or write JSON files directly.
-
-All file operations must be performed by the owning backend service.
-
-## 8. Updated Acceptance Criteria
-
-The project is complete only when:
-
-1. No database dependency exists.
-2. No database configuration exists.
-3. No database tables are created.
-4. All customer records persist in customers.json.
-5. All transaction records persist in transactions.json.
-6. All risk rules persist in risk-rules.json.
-7. Risk evaluations persist in risk-evaluations.json.
-8. Data survives application restarts.
-9. Concurrent file updates do not corrupt JSON files.
-10. Each service accesses only its own data directory.
-11. All inter-service communication continues through REST APIs.
-12. All dependencies are sourced exclusively from UBS-authorized Maven repositories.
-
-**Important:** Keep the implementation basic. Do not build a sophisticated storage framework. A simple, reliable Jackson-based JSON file repository is sufficient for this test environment.
+├── test-environment-ui/
+│   ├── src/
+│   └── README.md
+│
+├── scenarios/
+│   ├── business-scenarios.md
+│   ├── change-scenarios.md
+│   └── api-test-examples.md
+│
+├── docs/
+│   ├── architecture.md
+│   ├── service-dependencies.md
+│   └── application-startup.md
+│
+└──
